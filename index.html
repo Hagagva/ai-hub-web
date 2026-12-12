@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101116" />
+    <title>AI Hub — مساعدك الذكي</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">✦</div>
+          <div><strong>AI Hub</strong><span>مساحتك الذكية</span></div>
+        </div>
+        <button class="new-chat" id="new-chat" type="button"><span>＋</span> محادثة جديدة</button>
+        <div class="sidebar-section">
+          <span class="section-label">وضع الاتصال</span>
+          <button class="mode-option active" data-mode="local" type="button">
+            <span class="mode-icon local-icon">⌂</span>
+            <span><b>محلي</b><small>على جهازك عبر Ollama</small></span>
+            <i class="mode-check"></i>
+          </button>
+          <button class="mode-option" data-mode="cloud" type="button">
+            <span class="mode-icon cloud-icon">☁</span>
+            <span><b>سحابي</b><small>مزود متوافق مع OpenAI</small></span>
+            <i class="mode-check"></i>
+          </button>
+        </div>
+        <div class="sidebar-bottom">
+          <div class="privacy-note"><span>◈</span><p><b>أنت تختار مكان المعالجة</b><br />المحادثات المحلية لا تغادر جهازك.</p></div>
+          <button class="settings-link" id="open-settings" type="button"><span>⚙</span> إعدادات الاتصال</button>
+          <div class="profile"><div class="avatar">أ</div><span>مساعدك الشخصي</span><span class="profile-dot"></span></div>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" type="button" aria-label="القائمة">☰</button>
+          <div class="active-provider"><span class="status-dot"></span><span id="provider-label">محلي · Ollama</span><span class="chevron">⌄</span></div>
+          <button class="icon-button clear-button" id="clear-chat" type="button" title="مسح المحادثة" aria-label="مسح المحادثة">⌫</button>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="welcome-orb"><span>✦</span></div>
+            <span class="eyebrow">ذكاء اصطناعي على طريقتك</span>
+            <h1>أهلًا بك،<br /><em>كيف أقدر أساعدك؟</em></h1>
+            <p>اسأل، اكتب، استكشف — محليًا أو عبر مزودك السحابي.</p>
+            <div class="suggestions">
+              <button type="button" data-prompt="لخص لي أهم أفكار كتاب العادات الذرية">✧ <span>لخّص لي فكرة أو موضوعًا</span><b>←</b></button>
+              <button type="button" data-prompt="ساعدني في كتابة خطة أسبوعية متوازنة">▤ <span>ساعدني في التخطيط لأسبوعي</span><b>←</b></button>
+              <button type="button" data-prompt="اشرح لي كيف تعمل نماذج الذكاء الاصطناعي ببساطة">⌘ <span>اشرح لي مفهومًا بطريقة بسيطة</span><b>←</b></button>
+              <button type="button" data-prompt="اكتب لي رسالة بريد إلكتروني مهنية قصيرة">✎ <span>اكتب أو حسّن نصًا</span><b>←</b></button>
+            </div>
+          </div>
+          <div class="messages" id="messages"></div>
+          <div class="error-banner" id="error-banner" role="alert" hidden></div>
+        </section>
+
+        <footer class="composer-wrap">
+          <form class="composer" id="chat-form">
+            <textarea id="prompt" rows="1" placeholder="اكتب رسالتك هنا..." aria-label="رسالتك"></textarea>
+            <div class="composer-tools">
+              <div class="composer-hint"><span class="hint-sparkle">✦</span><span id="model-label">llama3.2</span><span class="hint-divider"></span><span>Enter للإرسال</span></div>
+              <button class="send-button" id="send-button" type="submit" aria-label="إرسال"><span>إرسال</span><b>↑</b></button>
+            </div>
+          </form>
+          <p class="disclaimer">قد يخطئ الذكاء الاصطناعي. راجع المعلومات المهمة دائمًا.</p>
+        </footer>
+      </main>
+    </div>
+    <div class="mobile-backdrop" id="mobile-backdrop"></div>
+
+    <dialog class="settings-dialog" id="settings-dialog">
+      <form method="dialog" class="dialog-frame" id="settings-form">
+        <div class="dialog-header">
+          <div><span class="eyebrow">خصص تجربتك</span><h2>إعدادات الاتصال</h2></div>
+          <button class="icon-button dialog-close" type="button" aria-label="إغلاق">×</button>
+        </div>
+        <div class="settings-tabs">
+          <button class="settings-tab active" type="button" data-settings-mode="local">محلي</button>
+          <button class="settings-tab" type="button" data-settings-mode="cloud">سحابي</button>
+        </div>
+        <div class="settings-fields" data-panel="local">
+          <label>عنوان Ollama
+            <input id="local-url" type="url" placeholder="http://localhost:11434" autocomplete="url" />
+            <small>عنوان خادم Ollama الذي يمكن للمتصفح الوصول إليه.</small>
+          </label>
+          <label>اسم النموذج
+            <input id="local-model" type="text" placeholder="llama3.2" />
+            <small>مثال: llama3.2 أو qwen2.5.</small>
+          </label>
+        </div>
+        <div class="settings-fields" data-panel="cloud" hidden>
+          <label>عنوان API الأساسي
+            <input id="cloud-url" type="url" placeholder="https://api.openai.com/v1" autocomplete="url" />
+          </label>
+          <label>اسم النموذج
+            <input id="cloud-model" type="text" placeholder="gpt-4o-mini" />
+          </label>
+          <label>مفتاح API
+            <input id="api-key" type="password" placeholder="أدخل مفتاحك السحابي" autocomplete="off" />
+            <small>يُحفظ في جلسة المتصفح الحالية فقط، ويُرسل مباشرة إلى مزود الخدمة.</small>
+          </label>
+        </div>
+        <div class="dialog-note"><span>ⓘ</span><p>الاتصال السحابي يرسل رسائلك إلى مزود الخدمة. لا تضع مفاتيح API في جهاز مشترك.</p></div>
+        <div class="dialog-actions">
+          <button class="secondary-button" type="button" id="cancel-settings">إلغاء</button>
+          <button class="primary-button" type="submit" id="save-settings">حفظ الإعدادات</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
